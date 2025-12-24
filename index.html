@@ -1,0 +1,2802 @@
+<!DOCTYPE html>
+<html class="scroll-smooth" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Home Service App</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <!-- firebase -->
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+
+    <script>
+    const firebaseConfig = {
+        apiKey: "AIzaSyBTGqK-9daa6FxmqDji2Nyq43foJIdIrWk",
+        authDomain: "appbijiliwalaaya-user.firebaseapp.com",
+        databaseURL: "https://appbijiliwalaaya-user-default-rtdb.firebaseio.com",
+        projectId: "appbijiliwalaaya-user",
+        storageBucket: "appbijiliwalaaya-user.appspot.com",
+        messagingSenderId: "910454978899",
+        appId: "1:910454978899:web:7782b030789bdeb6f149a6",
+        measurementId: "G-SW7ZD19836"
+    };
+
+    // Initialize Firebase
+    firebase.initializeApp(firebaseConfig);
+
+    // Firestore instance
+    const db = firebase.firestore();
+    </script>
+
+    <script>
+    async function fetchAdminFromFirebase() {
+        try {
+        const snapshot = await db.collection("ProductListing").get();
+        snapshot.forEach(doc => {
+            console.log("🔥 Firestore Data:", doc.data());
+        });
+        } catch (error) {
+        console.error("❌ Firestore Error:", error);
+        }
+    }
+    fetchAdminFromFirebase();
+    </script>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet"/>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: "#FFC107",
+                        "primary-dark": "#FFA000",
+                        "primary-light": "#FFD54F",
+                        "background-light": "#FFFFFF",
+                        "background-dark": "#F8FAFC",
+                        "card-dark": "#F1F5F9",
+                        "card-light": "#FFFFFF",
+                        "text-subtle-light": "#64748B",
+                        "text-subtle-dark": "#475569",
+                        "nav-dark": "#FFFFFF",
+                        "nav-light": "#FFFFFF",
+                        "success": "#10B981",
+                        "warning": "#F59E0B",
+                        "error": "#EF4444",
+                        "accent": "#3B82F6",
+                        "secondary": "#8B5CF6",
+                    },
+                    fontFamily: {
+                        display: ["Inter", "sans-serif"],
+                    },
+                    borderRadius: {
+                        DEFAULT: "0.75rem",
+                        'xl': '1rem',
+                        '2xl': '1.5rem',
+                        '3xl': '2rem',
+                        '4xl': '3rem',
+                    },
+                    boxShadow: {
+                        'soft': '0 4px 20px -2px rgba(0, 0, 0, 0.05)',
+                        'medium': '0 6px 30px -3px rgba(0, 0, 0, 0.08)',
+                        'strong': '0 10px 40px -5px rgba(0, 0, 0, 0.12)',
+                        'nav': '0 -4px 25px -5px rgba(0, 0, 0, 0.1)',
+                        'float': '0 20px 40px -10px rgba(0, 0, 0, 0.15)',
+                        'button': '0 4px 12px rgba(255, 193, 7, 0.3)',
+                    }
+                },
+            },
+        };
+    </script>
+    <style>
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #FFC107;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #FFA000;
+        }
+        
+        .hide-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .hide-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateY(100%); }
+            to { transform: translateY(0); }
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        @keyframes shimmer {
+            0% { background-position: -200% center; }
+            100% { background-position: 200% center; }
+        }
+        
+        @keyframes slideLeft {
+            from { transform: translateX(100%); }
+            to { transform: translateX(0); }
+        }
+        
+        .animate-fadeIn {
+            animation: fadeIn 0.3s ease-out;
+        }
+        
+        .animate-slideIn {
+            animation: slideIn 0.3s ease-out;
+        }
+        
+        .animate-pulse {
+            animation: pulse 2s ease-in-out infinite;
+        }
+        
+        .animate-slideLeft {
+            animation: slideLeft 0.3s ease-out;
+        }
+        
+        .shimmer {
+            background: linear-gradient(90deg, 
+                rgba(255, 255, 255, 0) 0%, 
+                rgba(255, 255, 255, 0.3) 50%, 
+                rgba(255, 255, 255, 0) 100%);
+            background-size: 200% 100%;
+            animation: shimmer 2s infinite;
+        }
+        
+        /* Modern Card Styles */
+        .modern-card {
+            background: white;
+            border-radius: 1rem;
+            padding: 1.25rem;
+            transition: all 0.3s ease;
+            border: 1px solid #E2E8F0;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+        
+        .modern-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            border-color: #FFC107;
+        }
+        
+        .modern-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #FFC107, #FFD54F);
+            border-radius: 1rem 1rem 0 0;
+        }
+        
+        /* Premium Badges */
+        .premium-badge {
+            background: linear-gradient(135deg, #FFC107, #FFD54F);
+            color: #1F2937;
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            font-weight: 600;
+            font-size: 0.875rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            box-shadow: 0 4px 12px rgba(255, 193, 7, 0.3);
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+        }
+        
+        .premium-badge:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 16px rgba(255, 193, 7, 0.4);
+        }
+        
+        .warranty-badge {
+            background: rgba(255, 193, 7, 0.1);
+            color: #D97706;
+            padding: 0.375rem 0.75rem;
+            border-radius: 1rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            border: 1px solid rgba(255, 193, 7, 0.2);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+        
+        /* Price Tag */
+        .price-tag {
+            background: linear-gradient(135deg, #10B981, #34D399);
+            color: white;
+            padding: 0.375rem 0.75rem;
+            border-radius: 0.5rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        
+        /* Rating Stars */
+        .star-rating {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.125rem;
+        }
+        
+        .star-rating .star {
+            color: #FFC107;
+            font-size: 1rem;
+        }
+        
+        .star-rating .star.empty {
+            color: #E2E8F0;
+        }
+        
+        /* Modern Buttons */
+        .btn-primary {
+            background: linear-gradient(135deg, #FFC107, #FFD54F);
+            color: #1F2937;
+            font-weight: 600;
+            padding: 0.875rem 1.5rem;
+            border-radius: 0.75rem;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            box-shadow: 0 4px 15px rgba(255, 193, 7, 0.3);
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(255, 193, 7, 0.4);
+        }
+        
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+        
+        .btn-secondary {
+            background: white;
+            color: #64748B;
+            font-weight: 600;
+            padding: 0.875rem 1.5rem;
+            border-radius: 0.75rem;
+            transition: all 0.3s ease;
+            border: 1px solid #E2E8F0;
+            cursor: pointer;
+        }
+        
+        .btn-secondary:hover {
+            border-color: #FFC107;
+            color: #FFC107;
+            background: rgba(255, 193, 7, 0.05);
+        }
+        
+        /* Bottom Sheet Styles */
+        .bottom-sheet-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(4px);
+            z-index: 60;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            pointer-events: none;
+        }
+        
+        .bottom-sheet-backdrop.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+        
+        .bottom-sheet-container {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            z-index: 70;
+            transform: translateY(100%);
+            transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        
+        .bottom-sheet-container.active {
+            transform: translateY(0);
+        }
+        
+        .bottom-sheet-content {
+            background: #FFFFFF;
+            border-radius: 1.5rem 1.5rem 0 0;
+            padding: 1.5rem;
+            max-height: 85vh;
+            overflow-y: auto;
+            box-shadow: 0 -20px 50px rgba(0, 0, 0, 0.15);
+        }
+        
+        .bottom-sheet-drag-handle {
+            width: 48px;
+            height: 5px;
+            background: #E2E8F0;
+            border-radius: 3px;
+            margin: 0 auto 1.5rem auto;
+        }
+        
+        /* Loading States */
+        .skeleton {
+            background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+            border-radius: 0.5rem;
+        }
+        
+        .loading-spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 193, 7, 0.2);
+            border-radius: 50%;
+            border-top-color: #FFC107;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        /* Floating Action Button */
+        .fab {
+            position: fixed;
+            bottom: 5rem;
+            right: 1.5rem;
+            width: 56px;
+            height: 56px;
+            background: linear-gradient(135deg, #FFC107, #FFD54F);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #1F2937;
+            font-size: 1.5rem;
+            box-shadow: 0 8px 25px rgba(255, 193, 7, 0.4);
+            cursor: pointer;
+            z-index: 40;
+            transition: all 0.3s ease;
+            border: none;
+        }
+        
+        .fab:hover {
+            transform: scale(1.1);
+            box-shadow: 0 12px 35px rgba(255, 193, 7, 0.5);
+        }
+        
+        /* Modern Modal */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(8px);
+            z-index: 80;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            pointer-events: none;
+        }
+        
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+        
+        .modal-content {
+            background: #FFFFFF;
+            border-radius: 1.5rem;
+            padding: 2rem;
+            max-width: 28rem;
+            width: 100%;
+            max-height: 85vh;
+            overflow-y: auto;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            transform: scale(0.95);
+            transition: transform 0.3s ease;
+        }
+        
+        .modal-overlay.active .modal-content {
+            transform: scale(1);
+        }
+        
+        /* Progress Indicator */
+        .progress-bar {
+            height: 4px;
+            background: #E2E8F0;
+            border-radius: 2px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #FFC107, #FFD54F);
+            border-radius: 2px;
+            transition: width 0.3s ease;
+        }
+        
+        /* Gradient Text */
+        .gradient-text {
+            background: linear-gradient(135deg, #FFC107, #FFD54F);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        /* Floating Notification */
+        .notification {
+            position: fixed;
+            top: 1rem;
+            right: 1rem;
+            padding: 1rem 1.5rem;
+            border-radius: 0.75rem;
+            color: white;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+            z-index: 100;
+            transform: translateX(150%);
+            transition: transform 0.3s ease;
+        }
+        
+        .notification.show {
+            transform: translateX(0);
+        }
+        
+        .notification.success {
+            background: linear-gradient(135deg, #10B981, #34D399);
+        }
+        
+        .notification.error {
+            background: linear-gradient(135deg, #EF4444, #F87171);
+        }
+        
+        .notification.info {
+            background: linear-gradient(135deg, #3B82F6, #60A5FA);
+        }
+        
+        .notification.warning {
+            background: linear-gradient(135deg, #F59E0B, #FBBF24);
+            color: #1F2937;
+        }
+        
+        /* Modern Switch */
+        .modern-switch {
+            position: relative;
+            display: inline-block;
+            width: 52px;
+            height: 28px;
+        }
+        
+        .modern-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        
+        .modern-switch-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: #E2E8F0;
+            transition: .4s;
+            border-radius: 28px;
+        }
+        
+        .modern-switch-slider:before {
+            position: absolute;
+            content: "";
+            height: 20px;
+            width: 20px;
+            left: 4px;
+            bottom: 4px;
+            background: white;
+            transition: .4s;
+            border-radius: 50%;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        
+        input:checked + .modern-switch-slider {
+            background: linear-gradient(135deg, #FFC107, #FFD54F);
+        }
+        
+        input:checked + .modern-switch-slider:before {
+            transform: translateX(24px);
+        }
+        
+        /* Chip */
+        .chip {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.5rem 1rem;
+            background: #F8FAFC;
+            border-radius: 2rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: #475569;
+            gap: 0.375rem;
+            border: 1px solid #E2E8F0;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        
+        .chip:hover {
+            background: #F1F5F9;
+            border-color: #CBD5E1;
+        }
+        
+        .chip.active {
+            background: linear-gradient(135deg, #FFC107, #FFD54F);
+            color: #1F2937;
+            border-color: #FFC107;
+            box-shadow: 0 4px 12px rgba(255, 193, 7, 0.2);
+        }
+        
+        /* Feature Card */
+        .feature-card {
+            background: linear-gradient(135deg, rgba(255, 193, 7, 0.05), rgba(255, 213, 79, 0.03));
+            border: 1px solid rgba(255, 193, 7, 0.1);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 30px rgba(255, 193, 7, 0.1);
+            border-color: rgba(255, 193, 7, 0.3);
+        }
+        
+        /* Avatar */
+        .avatar {
+            width: 3rem;
+            height: 3rem;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid #FFC107;
+            box-shadow: 0 4px 12px rgba(255, 193, 7, 0.2);
+        }
+        
+        /* Status Indicator */
+        .status-indicator {
+            width: 0.75rem;
+            height: 0.75rem;
+            border-radius: 50%;
+            border: 2px solid white;
+            position: absolute;
+            bottom: 0;
+            right: 0;
+        }
+        
+        .status-online {
+            background: #10B981;
+        }
+        
+        .status-offline {
+            background: #64748B;
+        }
+        
+        .status-busy {
+            background: #EF4444;
+        }
+        
+        /* Rider Mode Styles */
+        .rider-mode-active {
+            background: linear-gradient(135deg, #1E293B, #0F172A) !important;
+            color: white !important;
+        }
+        
+        .rider-mode-active .btn-primary {
+            background: linear-gradient(135deg, #3B82F6, #2563EB) !important;
+        }
+        
+        .rider-card {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(37, 99, 235, 0.05));
+            border: 1px solid rgba(59, 130, 246, 0.2);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+        }
+        
+        /* Location Picker */
+        .location-picker {
+            border: 2px dashed #FFC107;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .location-picker:hover {
+            background: rgba(255, 193, 7, 0.05);
+            border-color: #FFD54F;
+        }
+        
+        /* Service Category Icons */
+        .service-icon {
+            width: 3rem;
+            height: 3rem;
+            border-radius: 0.75rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 0.75rem;
+        }
+        
+        /* Dashboard Stats */
+        .stat-card {
+            background: white;
+            border-radius: 1rem;
+            padding: 1.25rem;
+            border: 1px solid #E2E8F0;
+            transition: all 0.3s ease;
+        }
+        
+        .stat-card:hover {
+            border-color: #FFC107;
+            transform: translateY(-2px);
+        }
+        
+        /* Search Highlight */
+        .search-highlight {
+            background: linear-gradient(120deg, rgba(255, 193, 7, 0.2), rgba(255, 193, 7, 0.1));
+            border-radius: 0.25rem;
+            padding: 0.125rem 0.25rem;
+        }
+        
+        /* Pulse Animation for Notifications */
+        .pulse-dot {
+            animation: pulse 2s infinite;
+        }
+        
+        /* Yellow Theme Overrides */
+        .text-yellow-500 {
+            color: #FFC107 !important;
+        }
+        
+        .bg-yellow-500 {
+            background-color: #FFC107 !important;
+        }
+        
+        .border-yellow-500 {
+            border-color: #FFC107 !important;
+        }
+        
+        /* Special Offer Styles - Updated to match image */
+        .special-offer {
+            background: linear-gradient(135deg, #FFC107, #FFD54F);
+            color: #1F2937;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .special-offer::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -20%;
+            width: 200px;
+            height: 200px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            filter: blur(40px);
+        }
+        
+        .special-offer::after {
+            content: '';
+            position: absolute;
+            bottom: -50%;
+            left: -20%;
+            width: 200px;
+            height: 200px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            filter: blur(40px);
+        }
+        
+        .offer-badge {
+            background: rgba(0, 0, 0, 0.1);
+            color: #1F2937;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .offer-button {
+            background: #1F2937;
+            color: #FFC107;
+            transition: all 0.3s ease;
+        }
+        
+        .offer-button:hover {
+            background: #374151;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(31, 41, 55, 0.3);
+        }
+        
+        .share-button {
+            background: rgba(31, 41, 55, 0.2);
+            color: #1F2937;
+            border: 1px solid rgba(31, 41, 55, 0.3);
+            transition: all 0.3s ease;
+        }
+        
+        .share-button:hover {
+            background: rgba(31, 41, 55, 0.3);
+            border-color: rgba(31, 41, 55, 0.4);
+        }
+    </style>
+</head>
+<body class="bg-background-light text-gray-900 font-display antialiased pb-32">
+
+    <!-- Service Features Modal -->
+    <div id="serviceFeaturesModal" class="modal-overlay hidden">
+        <div class="modal-content animate-fadeIn">
+            <div class="flex justify-between items-center mb-6">
+                <div>
+                    <h2 class="text-2xl font-bold text-gray-900" id="serviceFeaturesTitle">Service Features</h2>
+                    <p class="text-sm text-gray-500 mt-1" id="serviceFeaturesSubtitle">All available features</p>
+                </div>
+                <button onclick="closeServiceFeaturesModal()" class="text-gray-400 hover:text-gray-600 transition-colors">
+                    <span class="material-icons-round text-2xl">close</span>
+                </button>
+            </div>
+            
+            <div class="space-y-4" id="serviceFeaturesContent">
+                <!-- Features will be loaded here -->
+            </div>
+            
+            <div class="mt-6 pt-6 border-t border-gray-200">
+                <button onclick="closeServiceFeaturesModal()" class="w-full btn-primary">
+                    <span class="material-icons-round text-sm mr-2">check_circle</span>
+                    Got It
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Action Button -->
+    <button class="fab" onclick="scrollToTop()">
+        <span class="material-icons-round">keyboard_arrow_up</span>
+    </button>
+
+    <!-- Rider Mode Overlay -->
+    <div id="riderModeOverlay" class="fixed inset-0 bg-gray-900 z-50 hidden flex-col items-center justify-center p-6">
+        <div class="bg-white rounded-2xl p-8 max-w-md w-full text-center animate-fadeIn">
+            <div class="w-20 h-20 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center mx-auto mb-6">
+                <span class="material-icons-round text-white text-3xl">two_wheeler</span>
+            </div>
+            <h2 class="text-2xl font-bold text-gray-900 mb-2">Rider Mode Activated</h2>
+            <p class="text-gray-600 mb-6">You're now in rider mode. Available for service delivery.</p>
+            
+            <div class="space-y-4 mb-6">
+                <div class="flex items-center justify-between p-3 bg-blue-50 rounded-xl">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center">
+                            <span class="material-icons-round text-blue-600">delivery_dining</span>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold text-gray-900">Delivery Status</h4>
+                            <p class="text-sm text-gray-600">Ready for pickup</p>
+                        </div>
+                    </div>
+                    <span class="px-3 py-1 bg-green-100 text-green-800 text-sm rounded-full">Active</span>
+                </div>
+                
+                <div class="flex items-center justify-between p-3 bg-blue-50 rounded-xl">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center">
+                            <span class="material-icons-round text-blue-600">payments</span>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold text-gray-900">Today's Earnings</h4>
+                            <p class="text-sm text-gray-600">₹0.00</p>
+                        </div>
+                    </div>
+                    <button onclick="startRiding()" class="px-4 py-2 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition-colors">
+                        Start Ride
+                    </button>
+                </div>
+            </div>
+            
+            <button onclick="toggleRiderMode()" class="w-full btn-primary">
+                <span class="material-icons-round">exit_to_app</span>
+                Exit Rider Mode
+            </button>
+        </div>
+    </div>
+
+    <!-- Service Details Modal -->
+    <div id="serviceDetailsModal" class="modal-overlay hidden">
+        <div class="modal-content animate-fadeIn">
+            <div class="flex justify-between items-center mb-6">
+                <div>
+                    <h2 class="text-2xl font-bold text-gray-900">Repair Services</h2>
+                    <p class="text-sm text-gray-500 mt-1">Choose the perfect service for your needs</p>
+                </div>
+                <button onclick="closeServiceDetailsModal()" class="text-gray-400 hover:text-gray-600 transition-colors">
+                    <span class="material-icons-round text-2xl">close</span>
+                </button>
+            </div>
+            
+            <div class="space-y-4">
+                <!-- AC Repair Service Card -->
+                <div class="modern-card" onclick="bookService()">
+                    <div class="flex justify-between items-start">
+                        <div class="flex-1">
+                            <div class="flex items-center gap-2 mb-2">
+                                <h3 class="font-bold text-gray-900 text-lg">AC Repair Service</h3>
+                                <span class="chip active">Popular</span>
+                            </div>
+                            <div class="flex items-center gap-3 mb-3">
+                                <div class="star-rating">
+                                    <span class="material-icons-round star">star</span>
+                                    <span class="material-icons-round star">star</span>
+                                    <span class="material-icons-round star">star</span>
+                                    <span class="material-icons-round star">star</span>
+                                    <span class="material-icons-round star">star_half</span>
+                                </div>
+                                <span class="text-sm text-gray-600">4.8 (5K+ reviews)</span>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <span class="warranty-badge">
+                                    <span class="material-icons-round text-sm">verified</span>
+                                    60 Days Warranty
+                                </span>
+                                <span class="price-tag">Best Price</span>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-3xl font-bold gradient-text mb-1">₹100 - 150</div>
+                            <div class="text-sm text-gray-500">per service</div>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-4 pt-4 border-t border-gray-200">
+                        <div class="flex items-center justify-between">
+                            <div class="text-sm text-gray-600">
+                                <span class="material-icons-round text-base mr-1">schedule</span>
+                                30-45 mins service
+                            </div>
+                            <button class="premium-badge">
+                                <span class="material-icons-round text-sm">arrow_forward</span>
+                                Book Now
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Best AC Repair Service -->
+                <div class="modern-card" onclick="bookService()">
+                    <div class="flex justify-between items-start">
+                        <div class="flex-1">
+                            <div class="flex items-center gap-2 mb-2">
+                                <h3 class="font-bold text-gray-900 text-lg">Premium AC Service</h3>
+                                <span class="chip" style="background: linear-gradient(135deg, #3B82F6, #60A5FA); color: white;">Premium</span>
+                            </div>
+                            <div class="flex items-center gap-3 mb-3">
+                                <div class="star-rating">
+                                    <span class="material-icons-round star">star</span>
+                                    <span class="material-icons-round star">star</span>
+                                    <span class="material-icons-round star">star</span>
+                                    <span class="material-icons-round star">star</span>
+                                    <span class="material-icons-round star">star</span>
+                                </div>
+                                <span class="text-sm text-gray-600">5.0 (2K+ reviews)</span>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <span class="warranty-badge">
+                                    <span class="material-icons-round text-sm">verified</span>
+                                    90 Days Warranty
+                                </span>
+                                <span class="price-tag">Premium Service</span>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-3xl font-bold gradient-text mb-1">₹500 - 600</div>
+                            <div class="text-sm text-gray-500">comprehensive</div>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-4 pt-4 border-t border-gray-200">
+                        <div class="flex items-center justify-between">
+                            <div class="text-sm text-gray-600">
+                                <span class="material-icons-round text-base mr-1">schedule</span>
+                                60-90 mins service
+                            </div>
+                            <button class="premium-badge">
+                                <span class="material-icons-round text-sm">arrow_forward</span>
+                                Book Now
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Service Categories Section -->
+                <div class="mt-6">
+                    <h3 class="text-lg font-bold text-gray-900 mb-4">Service Categories</h3>
+                    <div class="grid grid-cols-3 gap-3">
+                        <div class="feature-card text-center cursor-pointer" onclick="filterServices('repair')">
+                            <div class="service-icon bg-gradient-to-br from-primary/20 to-primary/10 text-primary mx-auto">
+                                <span class="material-icons-round">build</span>
+                            </div>
+                            <h4 class="font-semibold text-gray-900">Repair</h4>
+                        </div>
+                        <div class="feature-card text-center cursor-pointer" onclick="filterServices('service')">
+                            <div class="service-icon bg-gradient-to-br from-blue-500/20 to-blue-500/10 text-blue-500 mx-auto">
+                                <span class="material-icons-round">handyman</span>
+                            </div>
+                            <h4 class="font-semibold text-gray-900">Service</h4>
+                        </div>
+                        <div class="feature-card text-center cursor-pointer" onclick="filterServices('install')">
+                            <div class="service-icon bg-gradient-to-br from-green-500/20 to-green-500/10 text-green-500 mx-auto">
+                                <span class="material-icons-round">home_repair_service</span>
+                            </div>
+                            <h4 class="font-semibold text-gray-900">Install</h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-6 pt-6 border-t border-gray-200">
+                <button onclick="closeServiceDetailsModal()" class="w-full btn-secondary">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- AC Repair Services Rate Card Modal -->
+    <div id="rateCardModal" class="modal-overlay hidden">
+        <div class="modal-content animate-fadeIn">
+            <div class="flex justify-between items-center mb-6">
+                <div>
+                    <h2 class="text-2xl font-bold text-gray-900">AC Repair Services</h2>
+                    <div class="flex items-center gap-3 mt-2">
+                        <div class="star-rating">
+                            <span class="material-icons-round star">star</span>
+                            <span class="material-icons-round star">star</span>
+                            <span class="material-icons-round star">star</span>
+                            <span class="material-icons-round star">star</span>
+                            <span class="material-icons-round star">star_half</span>
+                        </div>
+                        <span class="text-sm text-gray-600">4.7 ★ (8.9M Bookings)</span>
+                    </div>
+                </div>
+                <button onclick="closeRateCardModal()" class="text-gray-400 hover:text-gray-600 transition-colors">
+                    <span class="material-icons-round text-2xl">close</span>
+                </button>
+            </div>
+            
+            <!-- Offer Banner -->
+            <div class="bg-gradient-to-r from-primary to-primary-light rounded-xl p-4 mb-6 text-gray-900">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="material-icons-round">local_offer</span>
+                            <span class="font-bold">Limited Time Offer</span>
+                        </div>
+                        <p class="text-sm opacity-90">Get 20% off on your first service</p>
+                    </div>
+                    <div class="text-right">
+                        <div class="text-2xl font-bold">CODE: AC20</div>
+                        <div class="text-xs opacity-90">Valid till month end</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Rate Card -->
+            <div class="modern-card mb-6">
+                <h3 class="font-bold text-gray-900 text-lg mb-4">Service Rate Card</h3>
+                <div class="space-y-4">
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <h4 class="font-semibold text-gray-900">Basic AC Service</h4>
+                            <p class="text-sm text-gray-600">Cleaning & Maintenance</p>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-xl font-bold gradient-text">₹499</div>
+                            <div class="text-xs text-gray-500 line-through">₹699</div>
+                        </div>
+                    </div>
+                    
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <h4 class="font-semibold text-gray-900">Repair Service</h4>
+                            <p class="text-sm text-gray-600">Parts + Labor</p>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-xl font-bold gradient-text">₹299</div>
+                            <div class="text-xs text-gray-500">Starts from</div>
+                        </div>
+                    </div>
+                    
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <h4 class="font-semibold text-gray-900">Annual Maintenance</h4>
+                            <p class="text-sm text-gray-600">4 Services/Year</p>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-xl font-bold gradient-text">₹1999</div>
+                            <div class="text-xs text-gray-500 line-through">₹2999</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Warranty Info -->
+            <div class="feature-card mb-6">
+                <div class="flex items-start gap-3">
+                    <div class="w-10 h-10 rounded-full bg-gradient-to-br from-green-500/20 to-green-500/10 flex items-center justify-center">
+                        <span class="material-icons-round text-green-500">verified</span>
+                    </div>
+                    <div>
+                        <h4 class="font-semibold text-gray-900">45 Days Warranty</h4>
+                        <p class="text-sm text-gray-600 mt-1">All repairs come with 45 days service warranty and 30 days parts warranty</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Action Buttons -->
+            <div class="grid grid-cols-2 gap-3">
+                <button onclick="shareRateCard()" class="btn-secondary">
+                    <span class="material-icons-round text-sm mr-2">share</span>
+                    Share
+                </button>
+                <button onclick="bookService()" class="btn-primary">
+                    <span class="material-icons-round text-sm mr-2">event_available</span>
+                    Book Now
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Booking Confirmation Modal -->
+    <div id="bookingConfirmationModal" class="modal-overlay hidden">
+        <div class="modal-content animate-fadeIn">
+            <div class="text-center">
+                <div class="w-20 h-20 rounded-full bg-gradient-to-br from-green-500 to-emerald-400 flex items-center justify-center mx-auto mb-6">
+                    <span class="material-icons-round text-4xl text-white">check_circle</span>
+                </div>
+                <h3 class="text-2xl font-bold text-gray-900 mb-2">Booking Confirmed! 🎉</h3>
+                <p class="text-gray-600 mb-6">
+                    Your AC Repair service has been scheduled successfully
+                </p>
+            </div>
+            
+            <div class="modern-card mb-6">
+                <div class="flex items-center justify-between mb-4">
+                    <div>
+                        <div class="text-sm text-gray-500">Service ID</div>
+                        <div class="font-bold text-gray-900">#SRV-2841</div>
+                    </div>
+                    <div class="w-12 h-12 rounded-full bg-gradient-to-br from-primary/20 to-primary/10 flex items-center justify-center">
+                        <span class="material-icons-round text-primary">build</span>
+                    </div>
+                </div>
+                
+                <div class="space-y-3">
+                    <div class="flex justify-between items-center">
+                        <div class="flex items-center gap-2">
+                            <span class="material-icons-round text-gray-400 text-sm">person</span>
+                            <span class="text-sm text-gray-600">Technician</span>
+                        </div>
+                        <span class="font-semibold text-gray-900">Rahul Sharma</span>
+                    </div>
+                    
+                    <div class="flex justify-between items-center">
+                        <div class="flex items-center gap-2">
+                            <span class="material-icons-round text-gray-400 text-sm">schedule</span>
+                            <span class="text-sm text-gray-600">Time</span>
+                        </div>
+                        <span class="font-semibold text-gray-900">Tomorrow, 10:00 AM</span>
+                    </div>
+                    
+                    <div class="flex justify-between items-center">
+                        <div class="flex items-center gap-2">
+                            <span class="material-icons-round text-gray-400 text-sm">payments</span>
+                            <span class="text-sm text-gray-600">Amount</span>
+                        </div>
+                        <span class="font-semibold text-gray-900">₹499</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="space-y-3">
+                <button onclick="downloadInvoice()" class="w-full btn-primary">
+                    <span class="material-icons-round text-sm mr-2">download</span>
+                    Download Invoice
+                </button>
+                <button onclick="closeBookingConfirmation()" class="w-full btn-secondary">
+                    Done
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Department Bottom Sheet -->
+    <div id="departmentBottomSheet" class="bottom-sheet-container">
+        <div class="bottom-sheet-content animate-slideIn">
+            <div class="bottom-sheet-drag-handle"></div>
+            
+            <div class="flex items-center justify-between mb-6">
+                <div class="flex items-center gap-3">
+                    <div class="w-12 h-12 rounded-full bg-gradient-to-br from-primary to-primary-light flex items-center justify-center">
+                        <span class="material-icons-round text-gray-900 text-xl" id="departmentIcon">grid_view</span>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-bold text-gray-900" id="departmentTitle">All Services</h3>
+                        <p class="text-sm text-gray-500">Browse available services</p>
+                    </div>
+                </div>
+                <button onclick="closeDepartmentBottomSheet()" class="text-gray-400 hover:text-gray-600 transition-colors">
+                    <span class="material-icons-round text-xl">close</span>
+                </button>
+            </div>
+            
+            <!-- Search Bar -->
+            <div class="mb-6">
+                <div class="relative">
+                    <span class="material-icons-round absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400">search</span>
+                    <input type="text" 
+                           placeholder="Search services..." 
+                           class="w-full pl-10 pr-4 py-3 bg-gray-50 rounded-xl border border-gray-200 focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
+                           oninput="searchServices(this.value)">
+                </div>
+            </div>
+            
+            <!-- Available Devices -->
+            <div class="mb-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h4 class="font-bold text-gray-900">Available Services</h4>
+                    <span class="text-sm text-gray-500" id="serviceCount">6 services</span>
+                </div>
+                <div class="grid grid-cols-2 gap-3" id="devicesGrid">
+                    <!-- Services will be loaded here -->
+                </div>
+            </div>
+            
+            <button onclick="closeDepartmentBottomSheet()" class="w-full btn-primary">
+                Done
+            </button>
+        </div>
+    </div>
+    
+    <div id="departmentBackdrop" class="bottom-sheet-backdrop" onclick="closeDepartmentBottomSheet()"></div>
+
+    <!-- Location Selection Modal -->
+    <div id="locationModal" class="modal-overlay hidden">
+        <div class="modal-content animate-fadeIn">
+            <div class="text-center mb-6">
+                <div class="w-20 h-20 rounded-full bg-gradient-to-br from-primary/20 to-primary/10 flex items-center justify-center mx-auto mb-4">
+                    <span class="material-icons-round text-primary text-3xl">location_on</span>
+                </div>
+                <h3 class="text-2xl font-bold text-gray-900 mb-2">Select Your Location</h3>
+                <p class="text-gray-600">Choose your delivery and service area</p>
+            </div>
+            
+            <div class="space-y-6">
+                <!-- Current Location -->
+                <div class="location-picker" onclick="getCurrentLocation()">
+                    <div class="w-12 h-12 rounded-full bg-gradient-to-br from-primary/20 to-primary/10 flex items-center justify-center mx-auto mb-3">
+                        <span class="material-icons-round text-primary">my_location</span>
+                    </div>
+                    <h4 class="font-semibold text-gray-900 mb-1">Use Current Location</h4>
+                    <p class="text-sm text-gray-500">Detect automatically using GPS</p>
+                </div>
+                
+                <!-- Popular Cities -->
+                <div>
+                    <h4 class="font-semibold text-gray-900 mb-3">Popular Cities</h4>
+                    <div class="grid grid-cols-2 gap-3">
+                        <button onclick="selectCity('Mumbai')" class="py-3 rounded-xl border border-gray-200 hover:border-primary hover:bg-primary/5 transition-all text-center">
+                            <span class="font-medium text-gray-900">Mumbai</span>
+                        </button>
+                        <button onclick="selectCity('Delhi')" class="py-3 rounded-xl border border-gray-200 hover:border-primary hover:bg-primary/5 transition-all text-center">
+                            <span class="font-medium text-gray-900">Delhi</span>
+                        </button>
+                        <button onclick="selectCity('Bangalore')" class="py-3 rounded-xl border border-gray-200 hover:border-primary hover:bg-primary/5 transition-all text-center">
+                            <span class="font-medium text-gray-900">Bangalore</span>
+                        </button>
+                        <button onclick="selectCity('Hyderabad')" class="py-3 rounded-xl border border-gray-200 hover:border-primary hover:bg-primary/5 transition-all text-center">
+                            <span class="font-medium text-gray-900">Hyderabad</span>
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Manual Input -->
+                <div>
+                    <h4 class="font-semibold text-gray-900 mb-2">Or Enter Manually</h4>
+                    <div class="relative">
+                        <span class="material-icons-round absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400">search</span>
+                        <input type="text" 
+                               id="manualLocation" 
+                               placeholder="Enter your city or area"
+                               class="w-full pl-10 pr-4 py-3 bg-gray-50 rounded-xl border border-gray-200 focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
+                               onkeypress="if(event.key === 'Enter') selectManualLocation()">
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-6 pt-6 border-t border-gray-200">
+                <button onclick="closeLocationModal()" class="w-full btn-secondary">
+                    Cancel
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- OTP Login Modal -->
+    <div id="otpLoginModal" class="modal-overlay hidden">
+        <div class="modal-content animate-fadeIn">
+            <div class="text-center mb-8">
+                <div class="w-20 h-20 rounded-full bg-gradient-to-br from-primary/20 to-primary/10 flex items-center justify-center mx-auto mb-4">
+                    <span class="material-icons-round text-primary text-3xl">smartphone</span>
+                </div>
+                <h3 class="text-2xl font-bold text-gray-900 mb-2">Welcome Back!</h3>
+                <p class="text-gray-600">Enter your mobile number to continue</p>
+            </div>
+            
+            <form id="otpForm" class="space-y-6">
+                <div id="mobileNumberField">
+                    <div class="mb-6">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Mobile Number</label>
+                        <div class="relative">
+                            <div class="absolute left-3 top-1/2 transform -translate-y-1/2 flex items-center gap-2">
+                                <span class="text-gray-600">+91</span>
+                                <div class="w-px h-4 bg-gray-300"></div>
+                            </div>
+                            <input type="tel" 
+                                   id="mobileNumber" 
+                                   class="w-full pl-16 pr-4 py-3 bg-gray-50 rounded-xl border border-gray-200 focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
+                                   placeholder="98765 43210"
+                                   required 
+                                   maxlength="10" 
+                                   pattern="[0-9]{10}">
+                        </div>
+                    </div>
+                    
+                    <button type="button" onclick="sendOTP()" class="w-full btn-primary">
+                        <span class="material-icons-round text-sm mr-2">send</span>
+                        Send OTP
+                    </button>
+                    
+                    <p class="text-center text-sm text-gray-500 mt-4">
+                        By continuing, you agree to our 
+                        <a href="#" class="text-primary hover:underline">Terms</a> & 
+                        <a href="#" class="text-primary hover:underline">Privacy Policy</a>
+                    </p>
+                </div>
+                
+                <div id="otpField" class="hidden">
+                    <div class="text-center mb-6">
+                        <p class="text-gray-600">Enter 6-digit OTP sent to</p>
+                        <p class="font-bold text-gray-900 text-lg mt-1" id="otpMobileNumber">+91 XXXXX XXXXX</p>
+                    </div>
+                    
+                    <div class="mb-6">
+                        <div class="flex justify-center gap-2 mb-4">
+                            <input type="text" 
+                                   id="otp1" 
+                                   class="w-14 h-14 text-center text-2xl font-bold bg-gray-50 rounded-xl border-2 border-gray-200 focus:border-primary focus:ring-2 focus:ring-primary transition-all"
+                                   maxlength="1" 
+                                   oninput="moveToNext(this, 'otp2')">
+                            <input type="text" 
+                                   id="otp2" 
+                                   class="w-14 h-14 text-center text-2xl font-bold bg-gray-50 rounded-xl border-2 border-gray-200 focus:border-primary focus:ring-2 focus:ring-primary transition-all"
+                                   maxlength="1" 
+                                   oninput="moveToNext(this, 'otp3')">
+                            <input type="text" 
+                                   id="otp3" 
+                                   class="w-14 h-14 text-center text-2xl font-bold bg-gray-50 rounded-xl border-2 border-gray-200 focus:border-primary focus:ring-2 focus:ring-primary transition-all"
+                                   maxlength="1" 
+                                   oninput="moveToNext(this, 'otp4')">
+                            <input type="text" 
+                                   id="otp4" 
+                                   class="w-14 h-14 text-center text-2xl font-bold bg-gray-50 rounded-xl border-2 border-gray-200 focus:border-primary focus:ring-2 focus:ring-primary transition-all"
+                                   maxlength="1" 
+                                   oninput="moveToNext(this, 'otp5')">
+                            <input type="text" 
+                                   id="otp5" 
+                                   class="w-14 h-14 text-center text-2xl font-bold bg-gray-50 rounded-xl border-2 border-gray-200 focus:border-primary focus:ring-2 focus:ring-primary transition-all"
+                                   maxlength="1" 
+                                   oninput="moveToNext(this, 'otp6')">
+                            <input type="text" 
+                                   id="otp6" 
+                                   class="w-14 h-14 text-center text-2xl font-bold bg-gray-50 rounded-xl border-2 border-gray-200 focus:border-primary focus:ring-2 focus:ring-primary transition-all"
+                                   maxlength="1" 
+                                   oninput="verifyOTP()">
+                        </div>
+                        
+                        <div class="text-center">
+                            <div class="text-sm text-gray-500 mb-2" id="otpTimer">
+                                Resend OTP in <span id="timerCount" class="font-bold">60</span>s
+                            </div>
+                            <button type="button" 
+                                    onclick="resendOTP()" 
+                                    id="resendOTPBtn" 
+                                    class="text-primary text-sm font-semibold hover:underline disabled:opacity-50 disabled:cursor-not-allowed" 
+                                    disabled>
+                                Resend OTP
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <button type="button" onclick="verifyOTP()" class="w-full btn-primary">
+                        <span class="material-icons-round text-sm mr-2">verified</span>
+                        Verify & Continue
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modern App Header -->
+    <header class="bg-gradient-to-b from-white to-gray-50 rounded-b-3xl shadow-soft pt-12 pb-8 px-5">
+        <div class="flex items-center justify-between mb-6">
+            <div class="flex items-center gap-4">
+                <div class="relative">
+                    <img alt="User Profile" 
+                         id="userProfileImage" 
+                         class="avatar cursor-pointer hover:scale-105 transition-transform"
+                         onclick="openOTPModal()" 
+                         src="https://lh3.googleusercontent.com/aida-public/AB6AXuCLmWXlraVbthm0L63bpSRaJEydrEok7JE99ttRdVvx04q0hzVBUPyTlfnqEZMBTzgdro42ssZFDeGpmjYTZat_5_-Ej7xnxEjfEwYlSWBkftespCDEPrUdMscaBgmCNF1t88-fx2pvtj6HZh7bGv0b_hZ_qjKveKkHluqGyxomHTv1SMxRxa3JNG-ixegBx8KXmvhlX-SKEvvQavucOt1ghTKyC5OrczCZO7yM7EMKNzQsweAiePwO6hXGnzl-rSQycpwIcvSxmQIm"/>
+                    <span class="status-indicator status-online"></span>
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold leading-tight" id="userGreeting">Welcome, Guest</h1>
+                    <div class="flex items-center text-sm text-text-subtle-light">
+                        <span class="material-icons-round text-primary mr-1">location_on</span>
+                        <span id="currentLocation" class="cursor-pointer hover:text-primary transition-colors" onclick="openLocationModal()">
+                            Loading location...
+                        </span>
+                        <span id="locationLoading" class="ml-2 hidden">
+                            <span class="loading-spinner"></span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div class="flex items-center gap-3">
+                <button class="w-10 h-10 rounded-full bg-white flex items-center justify-center relative shadow-sm hover:shadow-md transition-shadow"
+                        onclick="showNotifications()">
+                    <span class="material-icons-round text-gray-600">notifications</span>
+                    <span class="absolute top-2 right-2 w-2 h-2 bg-error rounded-full pulse-dot"></span>
+                </button>
+                <button class="w-10 h-10 rounded-full bg-white flex items-center justify-center shadow-sm hover:shadow-md transition-shadow"
+                        onclick="toggleRiderMode()">
+                    <span class="material-icons-round text-gray-600" id="riderModeIcon">two_wheeler</span>
+                </button>
+            </div>
+        </div>
+        
+        <!-- Search Bar -->
+        <div class="relative mb-6">
+            <span class="material-icons-round absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400">search</span>
+            <input type="text" 
+                   placeholder="Search services, products, or professionals..." 
+                   class="w-full pl-12 pr-12 py-3.5 bg-white rounded-2xl border border-gray-200 focus:ring-2 focus:ring-primary focus:border-transparent shadow-sm transition-all"
+                   id="mainSearchInput">
+            <button class="absolute right-3 top-1/2 transform -translate-y-1/2 text-primary hover:text-primary-dark transition-colors"
+                    onclick="startVoiceSearch()">
+                <span class="material-icons-round">mic</span>
+            </button>
+        </div>
+        
+        <!-- Quick Actions -->
+        <div class="flex gap-3">
+            <button id="riderModeBtn" onclick="toggleRiderMode()" class="flex-1 btn-secondary">
+                <span class="material-icons-round">two_wheeler</span>
+                Rider Mode
+            </button>
+            <button onclick="openServiceDetailsModal()" class="flex-1 btn-primary">
+                <span class="material-icons-round">build</span>
+                Book Service
+            </button>
+        </div>
+    </header>
+    
+    <!-- Main Content -->
+    <main class="px-5 mt-6 space-y-8">
+        <!-- Service Filters -->
+        <section>
+            <h3 class="text-lg font-bold text-gray-900 mb-4">Explore Services</h3>
+            <div class="flex gap-3 overflow-x-auto hide-scrollbar pb-2">
+                <button class="chip active" onclick="showServiceFeatures('service')">
+                    <span class="material-icons-round text-sm">build</span>
+                    Service
+                </button>
+                <button class="chip" onclick="showServiceFeatures('shopping')">
+                    <span class="material-icons-round text-sm">shopping_bag</span>
+                    Shopping
+                </button>
+                <button class="chip" onclick="showServiceFeatures('resell')">
+                    <span class="material-icons-round text-sm">autorenew</span>
+                    Resell
+                </button>
+                <button class="chip" onclick="showServiceFeatures('emergency')">
+                    <span class="material-icons-round text-sm">emergency</span>
+                    Emergency
+                </button>
+                <button class="chip" onclick="showServiceFeatures('maintenance')">
+                    <span class="material-icons-round text-sm">engineering</span>
+                    Maintenance
+                </button>
+            </div>
+        </section>
+        
+        <!-- Special Offers - Updated to match image -->
+        <section>
+            <div class="special-offer rounded-2xl p-6 relative overflow-hidden">
+                <div class="relative z-10">
+                    <div class="flex items-center gap-2 mb-3">
+                        <span class="offer-badge px-3 py-1 rounded-full text-sm font-semibold">
+                            <span class="material-icons-round text-sm mr-1">local_offer</span>
+                            LIMITED OFFER
+                        </span>
+                    </div>
+                    <h2 class="text-2xl font-bold text-gray-900 mb-4">
+                        Get 20% off on your first AC Service
+                    </h2>
+                    <div class="flex gap-3">
+                        <button onclick="openRateCardModal()" class="offer-button px-6 py-3 rounded-xl font-semibold flex items-center gap-2">
+                            <span class="material-icons-round text-sm">event_available</span>
+                            Book Now
+                        </button>
+                        <button onclick="shareOffer()" class="share-button px-6 py-3 rounded-xl font-semibold flex items-center gap-2">
+                            <span class="material-icons-round text-sm">share</span>
+                            Share
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Quick Access Departments -->
+        <section>
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-lg font-bold text-gray-900">Quick Access</h3>
+                <button class="text-sm text-primary font-semibold hover:underline flex items-center gap-1" onclick="openAllDepartments()">
+                    View All
+                    <span class="material-icons-round text-sm">chevron_right</span>
+                </button>
+            </div>
+            <div class="grid grid-cols-4 gap-4">
+                <div class="text-center cursor-pointer group" onclick="openDepartmentBottomSheetWithData('Home Appliances')">
+                    <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-red-100 to-red-50 flex items-center justify-center mx-auto mb-3 group-hover:scale-110 transition-transform shadow-md">
+                        <span class="material-icons-round text-red-500 text-2xl">kitchen</span>
+                    </div>
+                    <span class="text-sm font-medium text-gray-700 group-hover:text-primary transition-colors">Appliances</span>
+                </div>
+                
+                <div class="text-center cursor-pointer group" onclick="openDepartmentBottomSheetWithData('Computer')">
+                    <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-100 to-blue-50 flex items-center justify-center mx-auto mb-3 group-hover:scale-110 transition-transform shadow-md">
+                        <span class="material-icons-round text-blue-500 text-2xl">computer</span>
+                    </div>
+                    <span class="text-sm font-medium text-gray-700 group-hover:text-primary transition-colors">Computer</span>
+                </div>
+                
+                <div class="text-center cursor-pointer group" onclick="openDepartmentBottomSheetWithData('Mobile')">
+                    <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-green-100 to-green-50 flex items-center justify-center mx-auto mb-3 group-hover:scale-110 transition-transform shadow-md">
+                        <span class="material-icons-round text-green-500 text-2xl">smartphone</span>
+                    </div>
+                    <span class="text-sm font-medium text-gray-700 group-hover:text-primary transition-colors">Mobile</span>
+                </div>
+                
+                <div class="text-center cursor-pointer group" onclick="openAllDepartments()">
+                    <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary/20 to-primary/10 flex items-center justify-center mx-auto mb-3 group-hover:scale-110 transition-transform shadow-md">
+                        <span class="material-icons-round text-primary text-2xl">apps</span>
+                    </div>
+                    <span class="text-sm font-medium text-gray-700 group-hover:text-primary transition-colors">All</span>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Popular Services -->
+        <section>
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-lg font-bold text-gray-900">Popular Services</h3>
+                <button class="text-sm text-primary font-semibold hover:underline flex items-center gap-1" onclick="showAllServices()">
+                    See All
+                    <span class="material-icons-round text-sm">chevron_right</span>
+                </button>
+            </div>
+            
+            <div class="space-y-4">
+                <!-- AC Repair Service -->
+                <div class="modern-card cursor-pointer group" onclick="openServiceDetailsModal()">
+                    <div class="flex justify-between items-start">
+                        <div class="flex-1">
+                            <div class="flex items-center gap-3 mb-3">
+                                <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-primary/20 to-primary/10 flex items-center justify-center">
+                                    <span class="material-icons-round text-primary">ac_unit</span>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-gray-900 group-hover:text-primary transition-colors">AC Repair Service</h4>
+                                    <div class="flex items-center gap-2 mt-1">
+                                        <div class="star-rating">
+                                            <span class="material-icons-round star">star</span>
+                                            <span class="material-icons-round star">star</span>
+                                            <span class="material-icons-round star">star</span>
+                                            <span class="material-icons-round star">star</span>
+                                            <span class="material-icons-round star">star_half</span>
+                                        </div>
+                                        <span class="text-sm text-gray-600">4.8 (5K+)</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <span class="warranty-badge">
+                                    <span class="material-icons-round text-sm">verified</span>
+                                    60 Days Warranty
+                                </span>
+                                <span class="text-sm text-gray-600">
+                                    <span class="material-icons-round text-sm align-middle">schedule</span>
+                                    30-45 mins
+                                </span>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-2xl font-bold gradient-text mb-1">₹100 - 150</div>
+                            <button class="text-xs text-primary font-semibold hover:underline">
+                                View Details →
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Refrigerator Service -->
+                <div class="modern-card cursor-pointer group" onclick="openServiceDetailsModal()">
+                    <div class="flex justify-between items-start">
+                        <div class="flex-1">
+                            <div class="flex items-center gap-3 mb-3">
+                                <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-red-500/20 to-red-500/10 flex items-center justify-center">
+                                    <span class="material-icons-round text-red-500">kitchen</span>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-gray-900 group-hover:text-primary transition-colors">Refrigerator Repair</h4>
+                                    <div class="flex items-center gap-2 mt-1">
+                                        <div class="star-rating">
+                                            <span class="material-icons-round star">star</span>
+                                            <span class="material-icons-round star">star</span>
+                                            <span class="material-icons-round star">star</span>
+                                            <span class="material-icons-round star">star</span>
+                                            <span class="material-icons-round star">star</span>
+                                        </div>
+                                        <span class="text-sm text-gray-600">5.0 (3K+)</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <span class="warranty-badge">
+                                    <span class="material-icons-round text-sm">verified</span>
+                                    90 Days Warranty
+                                </span>
+                                <span class="text-sm text-gray-600">
+                                    <span class="material-icons-round text-sm align-middle">schedule</span>
+                                    45-60 mins
+                                </span>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-2xl font-bold gradient-text mb-1">₹299 - 499</div>
+                            <button class="text-xs text-primary font-semibold hover:underline">
+                                View Details →
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Washing Machine Service -->
+                <div class="modern-card cursor-pointer group" onclick="openServiceDetailsModal()">
+                    <div class="flex justify-between items-start">
+                        <div class="flex-1">
+                            <div class="flex items-center gap-3 mb-3">
+                                <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-500/20 to-blue-500/10 flex items-center justify-center">
+                                    <span class="material-icons-round text-blue-500">local_laundry_service</span>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-gray-900 group-hover:text-primary transition-colors">Washing Machine Repair</h4>
+                                    <div class="flex items-center gap-2 mt-1">
+                                        <div class="star-rating">
+                                            <span class="material-icons-round star">star</span>
+                                            <span class="material-icons-round star">star</span>
+                                            <span class="material-icons-round star">star</span>
+                                            <span class="material-icons-round star">star</span>
+                                            <span class="material-icons-round star">star_half</span>
+                                        </div>
+                                        <span class="text-sm text-gray-600">4.7 (4K+)</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <span class="warranty-badge">
+                                    <span class="material-icons-round text-sm">verified</span>
+                                    75 Days Warranty
+                                </span>
+                                <span class="text-sm text-gray-600">
+                                    <span class="material-icons-round text-sm align-middle">schedule</span>
+                                    45-75 mins
+                                </span>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-2xl font-bold gradient-text mb-1">₹399 - 599</div>
+                            <button class="text-xs text-primary font-semibold hover:underline">
+                                View Details →
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Rate Card Banner -->
+        <section>
+            <div class="bg-gradient-to-r from-primary to-primary-light rounded-2xl p-6 relative overflow-hidden shadow-float">
+                <div class="relative z-10">
+                    <h3 class="text-xl font-bold text-gray-900 mb-2">Transparent Pricing</h3>
+                    <div class="flex items-center gap-2 mb-4">
+                        <div class="star-rating">
+                            <span class="material-icons-round star" style="color: #1F2937;">star</span>
+                            <span class="material-icons-round star" style="color: #1F2937;">star</span>
+                            <span class="material-icons-round star" style="color: #1F2937;">star</span>
+                            <span class="material-icons-round star" style="color: #1F2937;">star</span>
+                            <span class="material-icons-round star" style="color: #1F2937;">star_half</span>
+                        </div>
+                        <span class="text-sm text-gray-900">4.7 ★ (8.9M Bookings)</span>
+                    </div>
+                    
+                    <div class="bg-white/80 backdrop-blur-sm rounded-xl p-4 mb-4 border border-white/90">
+                        <div class="flex justify-between items-center mb-2">
+                            <h4 class="font-bold text-gray-900">Service Warranty</h4>
+                            <span class="px-3 py-1 bg-gray-900 text-white text-xs rounded-full font-bold">45 Days</span>
+                        </div>
+                        <p class="text-sm text-gray-700">All repairs come with warranty coverage</p>
+                    </div>
+                    
+                    <button onclick="openRateCardModal()" class="w-full bg-gray-900 text-white py-3.5 rounded-xl font-bold hover:bg-gray-800 transition-colors shadow-lg flex items-center justify-center gap-2">
+                        <span class="material-icons-round">visibility</span>
+                        View Complete Rate Card
+                    </button>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Why Choose Us -->
+        <section>
+            <h3 class="text-lg font-bold text-gray-900 mb-4">Why Choose Us</h3>
+            <div class="grid grid-cols-2 gap-3">
+                <div class="feature-card">
+                    <div class="w-10 h-10 rounded-full bg-gradient-to-br from-green-500/20 to-green-500/10 flex items-center justify-center mb-3">
+                        <span class="material-icons-round text-green-500">verified</span>
+                    </div>
+                    <h4 class="font-semibold text-gray-900 mb-2">Verified Professionals</h4>
+                    <p class="text-sm text-gray-600">Background checked & trained</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="w-10 h-10 rounded-full bg-gradient-to-br from-blue-500/20 to-blue-500/10 flex items-center justify-center mb-3">
+                        <span class="material-icons-round text-blue-500">schedule</span>
+                    </div>
+                    <h4 class="font-semibold text-gray-900 mb-2">On-Time Service</h4>
+                    <p class="text-sm text-gray-600">Punctual & efficient</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="w-10 h-10 rounded-full bg-gradient-to-br from-primary/20 to-primary/10 flex items-center justify-center mb-3">
+                        <span class="material-icons-round text-primary">payments</span>
+                    </div>
+                    <h4 class="font-semibold text-gray-900 mb-2">Fair Pricing</h4>
+                    <p class="text-sm text-gray-600">No hidden charges</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="w-10 h-10 rounded-full bg-gradient-to-br from-purple-500/20 to-purple-500/10 flex items-center justify-center mb-3">
+                        <span class="material-icons-round text-purple-500">support_agent</span>
+                    </div>
+                    <h4 class="font-semibold text-gray-900 mb-2">24/7 Support</h4>
+                    <p class="text-sm text-gray-600">Always here to help</p>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Recent Bookings -->
+        <section id="recentBookings" class="hidden">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-lg font-bold text-gray-900">Recent Bookings</h3>
+                <button class="text-sm text-primary font-semibold hover:underline">
+                    View All
+                </button>
+            </div>
+            <div class="space-y-3">
+                <!-- Booking cards will be loaded here -->
+            </div>
+        </section>
+    </main>
+    
+    <!-- Modern Bottom Navigation -->
+    <div class="fixed bottom-0 left-0 right-0 z-50">
+        <div class="px-6 pb-6">
+            <nav class="bg-white rounded-2xl shadow-float px-6 py-4 flex justify-between items-center relative border border-gray-200">
+                <a class="flex flex-col items-center gap-1 text-primary group" href="#">
+                    <div class="w-10 h-10 rounded-full bg-gradient-to-br from-primary/20 to-primary/10 flex items-center justify-center group-hover:scale-110 transition-transform">
+                        <span class="material-icons-round">home</span>
+                    </div>
+                    <span class="text-xs font-bold">Home</span>
+                </a>
+                
+                <a class="flex flex-col items-center gap-1 text-gray-400 hover:text-primary transition-colors group" 
+                   onclick="openAllDepartments()">
+                    <div class="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center group-hover:scale-110 transition-transform">
+                        <span class="material-icons-round">apps</span>
+                    </div>
+                    <span class="text-xs font-medium">Services</span>
+                </a>
+                
+                <div class="absolute left-1/2 -translate-x-1/2 -top-8">
+                    <button class="w-16 h-16 bg-gradient-to-br from-primary to-primary-light rounded-full shadow-[0_10px_30px_rgba(255,193,7,0.4)] flex items-center justify-center border-4 border-white hover:scale-110 transition-transform"
+                            onclick="focusSearch()">
+                        <span class="material-icons-round text-gray-900 text-2xl">search</span>
+                    </button>
+                </div>
+                
+                <a class="flex flex-col items-center gap-1 text-gray-400 hover:text-primary transition-colors group" 
+                   onclick="showCart()">
+                    <div class="relative">
+                        <div class="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center group-hover:scale-110 transition-transform">
+                            <span class="material-icons-round">shopping_bag</span>
+                        </div>
+                        <span class="absolute -top-1 -right-1 w-5 h-5 bg-error text-white text-xs rounded-full flex items-center justify-center">3</span>
+                    </div>
+                    <span class="text-xs font-medium">Cart</span>
+                </a>
+                
+                <a class="flex flex-col items-center gap-1 text-gray-400 hover:text-primary transition-colors group" 
+                   onclick="openOTPModal()">
+                    <div class="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center group-hover:scale-110 transition-transform">
+                        <span class="material-icons-round">person</span>
+                    </div>
+                    <span class="text-xs font-medium">Profile</span>
+                </a>
+            </nav>
+        </div>
+    </div>
+
+    <script>
+    // Service Features Data
+    const serviceFeatures = {
+        'service': {
+            title: 'Professional Services',
+            subtitle: 'Expert repair and maintenance services',
+            features: [
+                {
+                    icon: 'build',
+                    title: 'AC Repair & Service',
+                    description: 'Expert AC cleaning, gas refill, and repair services with 60 days warranty',
+                    color: 'from-primary/20 to-primary/10',
+                    rating: 4.8,
+                    price: '₹100 - 500'
+                },
+                {
+                    icon: 'kitchen',
+                    title: 'Refrigerator Repair',
+                    description: 'Gas refill, compressor repair, cooling issues solved with 90 days warranty',
+                    color: 'from-red-500/20 to-red-500/10',
+                    rating: 5.0,
+                    price: '₹299 - 800'
+                },
+                {
+                    icon: 'local_laundry_service',
+                    title: 'Washing Machine Service',
+                    description: 'Motor repair, drum cleaning, plumbing issues with 75 days warranty',
+                    color: 'from-blue-500/20 to-blue-500/10',
+                    rating: 4.7,
+                    price: '₹399 - 1000'
+                },
+                {
+                    icon: 'tv',
+                    title: 'TV Repair',
+                    description: 'Panel repair, motherboard issues, display problems with warranty',
+                    color: 'from-purple-500/20 to-purple-500/10',
+                    rating: 4.9,
+                    price: '₹499 - 1500'
+                },
+                {
+                    icon: 'laptop',
+                    title: 'Laptop Repair',
+                    description: 'Screen replacement, keyboard repair, software issues',
+                    color: 'from-gray-500/20 to-gray-500/10',
+                    rating: 4.8,
+                    price: '₹599 - 2000'
+                }
+            ]
+        },
+        'shopping': {
+            title: 'Shopping & Products',
+            subtitle: 'Buy genuine parts and accessories',
+            features: [
+                {
+                    icon: 'shopping_bag',
+                    title: 'AC Spare Parts',
+                    description: 'Original compressor, PCB, capacitors, copper pipes with warranty',
+                    color: 'from-green-500/20 to-green-500/10',
+                    rating: 4.6,
+                    price: '₹500 - 5000'
+                },
+                {
+                    icon: 'battery_charging_full',
+                    title: 'Batteries',
+                    description: 'Inverter batteries, car batteries, UPS batteries with exchange offer',
+                    color: 'from-yellow-500/20 to-yellow-500/10',
+                    rating: 4.5,
+                    price: '₹1500 - 8000'
+                },
+                {
+                    icon: 'cable',
+                    title: 'Electrical Accessories',
+                    description: 'Wires, switches, MCBs, stabilizers from top brands',
+                    color: 'from-orange-500/20 to-orange-500/10',
+                    rating: 4.7,
+                    price: '₹100 - 3000'
+                },
+                {
+                    icon: 'water_drop',
+                    title: 'Water Purifiers',
+                    description: 'RO systems, UV purifiers, filters with installation',
+                    color: 'from-cyan-500/20 to-cyan-500/10',
+                    rating: 4.8,
+                    price: '₹5000 - 15000'
+                },
+                {
+                    icon: 'microwave',
+                    title: 'Kitchen Appliances',
+                    description: 'Microwave, mixer, induction cooktops with warranty',
+                    color: 'from-pink-500/20 to-pink-500/10',
+                    rating: 4.6,
+                    price: '₹2000 - 10000'
+                }
+            ]
+        },
+        'resell': {
+            title: 'Resell & Exchange',
+            subtitle: 'Sell your old appliances for best price',
+            features: [
+                {
+                    icon: 'autorenew',
+                    title: 'Old Appliance Exchange',
+                    description: 'Get best price for your old AC, fridge, washing machine',
+                    color: 'from-blue-500/20 to-blue-500/10',
+                    rating: 4.8,
+                    price: 'Up to ₹5000'
+                },
+                {
+                    icon: 'attach_money',
+                    title: 'Instant Cash Payment',
+                    description: 'Immediate payment after inspection, no waiting',
+                    color: 'from-green-500/20 to-green-500/10',
+                    rating: 4.9,
+                    price: 'Cash on pickup'
+                },
+                {
+                    icon: 'verified',
+                    title: 'Free Pickup Service',
+                    description: 'We pick up from your home, no transportation charges',
+                    color: 'from-purple-500/20 to-purple-500/10',
+                    rating: 4.7,
+                    price: 'FREE'
+                },
+                {
+                    icon: 'description',
+                    title: 'Documentation Support',
+                    description: 'Help with sale agreement, ownership transfer',
+                    color: 'from-gray-500/20 to-gray-500/10',
+                    rating: 4.8,
+                    price: 'FREE'
+                },
+                {
+                    icon: 'star',
+                    title: 'Bonus on Exchange',
+                    description: 'Extra discount when you buy new appliance',
+                    color: 'from-primary/20 to-primary/10',
+                    rating: 4.9,
+                    price: 'Up to 15% extra'
+                }
+            ]
+        },
+        'emergency': {
+            title: 'Emergency Services',
+            subtitle: '24/7 immediate assistance',
+            features: [
+                {
+                    icon: 'emergency',
+                    title: '24/7 Emergency Support',
+                    description: 'Round the clock service for urgent repairs',
+                    color: 'from-red-500/20 to-red-500/10',
+                    rating: 4.9,
+                    price: '₹200 extra'
+                },
+                {
+                    icon: 'electric_bolt',
+                    title: 'Electrical Emergency',
+                    description: 'Short circuit, power failure, wiring issues',
+                    color: 'from-yellow-500/20 to-yellow-500/10',
+                    rating: 4.8,
+                    response: 'Within 60 mins'
+                },
+                {
+                    icon: 'plumbing',
+                    title: 'Plumbing Emergency',
+                    description: 'Water leakage, pipe burst, drainage blockage',
+                    color: 'from-blue-500/20 to-blue-500/10',
+                    rating: 4.7,
+                    response: 'Within 90 mins'
+                },
+                {
+                    icon: 'ac_unit',
+                    title: 'AC Breakdown',
+                    description: 'No cooling, gas leakage, compressor failure',
+                    color: 'from-green-500/20 to-green-500/10',
+                    rating: 4.9,
+                    response: 'Within 2 hours'
+                },
+                {
+                    icon: 'security',
+                    title: 'Lock & Security',
+                    description: 'Lock repair, key duplication, security system',
+                    color: 'from-gray-500/20 to-gray-500/10',
+                    rating: 4.8,
+                    response: 'Within 45 mins'
+                }
+            ]
+        },
+        'maintenance': {
+            title: 'Maintenance Plans',
+            subtitle: 'Annual and monthly maintenance contracts',
+            features: [
+                {
+                    icon: 'engineering',
+                    title: 'Annual Maintenance Contract',
+                    description: '4 services per year, priority support, discounted rates',
+                    color: 'from-primary/20 to-primary/10',
+                    rating: 4.9,
+                    price: '₹1999/year'
+                },
+                {
+                    icon: 'calendar_month',
+                    title: 'Monthly Maintenance',
+                    description: 'Regular checkups, cleaning, preventive maintenance',
+                    color: 'from-blue-500/20 to-blue-500/10',
+                    rating: 4.7,
+                    price: '₹499/month'
+                },
+                {
+                    icon: 'health_and_safety',
+                    title: 'Health Checkup',
+                    description: 'Comprehensive appliance health assessment',
+                    color: 'from-green-500/20 to-green-500/10',
+                    rating: 4.8,
+                    price: '₹299/checkup'
+                },
+                {
+                    icon: 'cleaning_services',
+                    title: 'Deep Cleaning',
+                    description: 'Professional deep cleaning for appliances',
+                    color: 'from-cyan-500/20 to-cyan-500/10',
+                    rating: 4.9,
+                    price: '₹399 - 799'
+                },
+                {
+                    icon: 'shield',
+                    title: 'Extended Warranty',
+                    description: 'Extend warranty period for existing appliances',
+                    color: 'from-purple-500/20 to-purple-500/10',
+                    rating: 4.8,
+                    price: 'Starting ₹999'
+                }
+            ]
+        }
+    };
+
+    // Modern JavaScript with enhanced features
+    let currentUser = null;
+    let currentLocation = null;
+    let otpTimer = null;
+    let otpCountdown = 60;
+    let userMobileNumber = '';
+    let currentFilter = 'service';
+    let isRiderMode = false;
+    let notifications = [
+        "New service booking received",
+        "Your AC repair is scheduled for tomorrow",
+        "Get 20% off on your next service",
+        "Rate your recent service experience",
+        "Payment received for service #SRV-1234"
+    ];
+
+    // Show Service Features Modal
+    function showServiceFeatures(serviceType) {
+        const serviceData = serviceFeatures[serviceType];
+        if (!serviceData) return;
+        
+        // Update active chip
+        document.querySelectorAll('.chip').forEach(chip => {
+            chip.classList.remove('active');
+        });
+        event.target.classList.add('active');
+        
+        // Set modal title
+        document.getElementById('serviceFeaturesTitle').textContent = serviceData.title;
+        document.getElementById('serviceFeaturesSubtitle').textContent = serviceData.subtitle;
+        
+        // Clear previous content
+        const featuresContent = document.getElementById('serviceFeaturesContent');
+        featuresContent.innerHTML = '';
+        
+        // Add features
+        serviceData.features.forEach((feature, index) => {
+            const featureCard = document.createElement('div');
+            featureCard.className = 'modern-card cursor-pointer hover:shadow-lg transition-all duration-300';
+            featureCard.onclick = () => showFeatureDetails(feature);
+            
+            featureCard.innerHTML = `
+                <div class="flex justify-between items-start">
+                    <div class="flex-1">
+                        <div class="flex items-center gap-3 mb-3">
+                            <div class="w-12 h-12 rounded-xl bg-gradient-to-br ${feature.color} flex items-center justify-center">
+                                <span class="material-icons-round text-gray-700 text-xl">${feature.icon}</span>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-gray-900">${feature.title}</h4>
+                                <div class="flex items-center gap-2 mt-1">
+                                    <div class="star-rating">
+                                        ${Array(5).fill().map((_, i) => `
+                                            <span class="material-icons-round star ${i < Math.floor(feature.rating) ? '' : 'empty'}">
+                                                ${i < Math.floor(feature.rating) ? 'star' : i < feature.rating ? 'star_half' : 'star'}
+                                            </span>
+                                        `).join('')}
+                                    </div>
+                                    <span class="text-sm text-gray-600">${feature.rating}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <p class="text-sm text-gray-600 mb-3">${feature.description}</p>
+                    </div>
+                    <div class="text-right">
+                        ${feature.price ? `
+                            <div class="text-lg font-bold gradient-text mb-1">${feature.price}</div>
+                            <div class="text-xs text-gray-500">Starting price</div>
+                        ` : feature.response ? `
+                            <div class="text-lg font-bold text-blue-600 mb-1">${feature.response}</div>
+                            <div class="text-xs text-gray-500">Response time</div>
+                        ` : ''}
+                    </div>
+                </div>
+                <div class="mt-3 pt-3 border-t border-gray-200">
+                    <button class="w-full py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg font-medium transition-colors flex items-center justify-center gap-2">
+                        <span class="material-icons-round text-sm">visibility</span>
+                        View Details
+                    </button>
+                </div>
+            `;
+            
+            featuresContent.appendChild(featureCard);
+        });
+        
+        // Show modal
+        document.getElementById('serviceFeaturesModal').classList.remove('hidden');
+        document.getElementById('serviceFeaturesModal').classList.add('active');
+        document.body.style.overflow = 'hidden';
+        
+        // Update current filter
+        currentFilter = serviceType;
+        showToast(`${serviceData.title} features loaded`, 'info');
+    }
+
+    function closeServiceFeaturesModal() {
+        document.getElementById('serviceFeaturesModal').classList.remove('active');
+        setTimeout(() => {
+            document.getElementById('serviceFeaturesModal').classList.add('hidden');
+        }, 300);
+        document.body.style.overflow = '';
+    }
+
+    function showFeatureDetails(feature) {
+        // In a real app, this would open a detailed view
+        // For now, show a toast
+        showToast(`Opening details for ${feature.title}...`, 'info');
+        closeServiceFeaturesModal();
+        
+        // Simulate opening service details
+        setTimeout(() => {
+            if (currentFilter === 'service') {
+                openServiceDetailsModal();
+            } else if (currentFilter === 'shopping') {
+                showToast(`Redirecting to ${feature.title} shopping page`, 'info');
+            } else if (currentFilter === 'resell') {
+                showToast(`Opening resell form for ${feature.title}`, 'info');
+            } else if (currentFilter === 'emergency') {
+                showToast(`Calling emergency service for ${feature.title}`, 'info');
+                // Simulate emergency call
+                setTimeout(() => {
+                    showToast('Emergency service dispatched! Technician will arrive soon.', 'success');
+                }, 1000);
+            } else if (currentFilter === 'maintenance') {
+                showToast(`Opening maintenance plan for ${feature.title}`, 'info');
+            }
+        }, 500);
+    }
+
+    // Enhanced Toast Notification
+    function showToast(message, type = 'info', duration = 3000) {
+        const notification = document.createElement('div');
+        notification.className = `notification ${type}`;
+        notification.innerHTML = `
+            <span class="material-icons-round">${type === 'success' ? 'check_circle' : type === 'error' ? 'error' : 'info'}</span>
+            <span>${message}</span>
+        `;
+        
+        document.body.appendChild(notification);
+        
+        setTimeout(() => notification.classList.add('show'), 10);
+        
+        setTimeout(() => {
+            notification.classList.remove('show');
+            setTimeout(() => {
+                if (notification.parentNode) {
+                    notification.parentNode.removeChild(notification);
+                }
+            }, 300);
+        }, duration);
+    }
+
+    // Location Functions
+    function openLocationModal() {
+        document.getElementById('locationModal').classList.remove('hidden');
+        document.getElementById('locationModal').classList.add('active');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeLocationModal() {
+        document.getElementById('locationModal').classList.remove('active');
+        setTimeout(() => {
+            document.getElementById('locationModal').classList.add('hidden');
+        }, 300);
+        document.body.style.overflow = '';
+    }
+
+    async function getCurrentLocation() {
+        const locationLoading = document.getElementById('locationLoading');
+        const currentLocationSpan = document.getElementById('currentLocation');
+        
+        locationLoading.classList.remove('hidden');
+        currentLocationSpan.textContent = 'Detecting location...';
+        
+        try {
+            if (!navigator.geolocation) {
+                throw new Error('Geolocation not supported');
+            }
+            
+            const position = await new Promise((resolve, reject) => {
+                navigator.geolocation.getCurrentPosition(resolve, reject, {
+                    enableHighAccuracy: true,
+                    timeout: 10000,
+                    maximumAge: 0
+                });
+            });
+            
+            // Use OpenStreetMap Nominatim API (free, no API key required)
+            const response = await fetch(
+                `https://nominatim.openstreetmap.org/reverse?format=json&lat=${position.coords.latitude}&lon=${position.coords.longitude}&zoom=10&addressdetails=1`
+            );
+            
+            const data = await response.json();
+            
+            if (data && data.address) {
+                // Get city/town name from address
+                let city = data.address.city || 
+                          data.address.town || 
+                          data.address.village || 
+                          data.address.municipality ||
+                          data.address.county ||
+                          data.address.state;
+                
+                currentLocation = city || 'Your Location';
+                currentLocationSpan.textContent = currentLocation;
+                localStorage.setItem('userLocation', currentLocation);
+                
+                closeLocationModal();
+                showToast(`Location set to ${currentLocation}`, 'success');
+            } else {
+                throw new Error('No location data found');
+            }
+        } catch (error) {
+            console.log('Location error:', error);
+            
+            // Fallback to popular cities
+            const cities = ['Mumbai', 'Delhi', 'Bangalore', 'Hyderabad', 'Chennai'];
+            const randomCity = cities[Math.floor(Math.random() * cities.length)];
+            
+            currentLocation = randomCity;
+            currentLocationSpan.textContent = randomCity;
+            localStorage.setItem('userLocation', randomCity);
+            
+            showToast(`Using ${randomCity} as your location`, 'info');
+        } finally {
+            locationLoading.classList.add('hidden');
+        }
+    }
+
+    function selectCity(city) {
+        currentLocation = city;
+        document.getElementById('currentLocation').textContent = city;
+        localStorage.setItem('userLocation', city);
+        
+        closeLocationModal();
+        showToast(`Location set to ${city}`, 'success');
+    }
+
+    function selectManualLocation() {
+        const input = document.getElementById('manualLocation');
+        const city = input.value.trim();
+        
+        if (city) {
+            selectCity(city);
+            input.value = '';
+        }
+    }
+
+    // Rider Mode Functions
+    function toggleRiderMode() {
+        isRiderMode = !isRiderMode;
+        const riderModeOverlay = document.getElementById('riderModeOverlay');
+        const riderModeBtn = document.getElementById('riderModeBtn');
+        const riderModeIcon = document.getElementById('riderModeIcon');
+        
+        if (isRiderMode) {
+            if (!currentUser) {
+                showToast('Please login to activate rider mode', 'error');
+                openOTPModal();
+                isRiderMode = false;
+                return;
+            }
+            
+            riderModeOverlay.classList.remove('hidden');
+            riderModeBtn.classList.remove('btn-secondary');
+            riderModeBtn.classList.add('btn-primary');
+            riderModeBtn.innerHTML = '<span class="material-icons-round">exit_to_app</span> Exit Rider Mode';
+            riderModeIcon.textContent = 'two_wheeler';
+            riderModeIcon.style.color = '#FFC107';
+            
+            showToast('Rider mode activated!', 'success');
+        } else {
+            riderModeOverlay.classList.add('hidden');
+            riderModeBtn.classList.remove('btn-primary');
+            riderModeBtn.classList.add('btn-secondary');
+            riderModeBtn.innerHTML = '<span class="material-icons-round">two_wheeler</span> Rider Mode';
+            riderModeIcon.textContent = 'two_wheeler';
+            riderModeIcon.style.color = '';
+            
+            showToast('Rider mode deactivated', 'info');
+        }
+    }
+
+    function startRiding() {
+        showToast('Looking for nearby delivery requests...', 'info');
+        // In a real app, this would connect to a delivery service API
+        setTimeout(() => {
+            showToast('New delivery request found! Check your dashboard.', 'success');
+        }, 2000);
+    }
+
+    // Modal Functions
+    function openServiceDetailsModal() {
+        document.getElementById('serviceDetailsModal').classList.remove('hidden');
+        document.getElementById('serviceDetailsModal').classList.add('active');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeServiceDetailsModal() {
+        document.getElementById('serviceDetailsModal').classList.remove('active');
+        setTimeout(() => {
+            document.getElementById('serviceDetailsModal').classList.add('hidden');
+        }, 300);
+        document.body.style.overflow = '';
+    }
+
+    function openRateCardModal() {
+        document.getElementById('rateCardModal').classList.remove('hidden');
+        document.getElementById('rateCardModal').classList.add('active');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeRateCardModal() {
+        document.getElementById('rateCardModal').classList.remove('active');
+        setTimeout(() => {
+            document.getElementById('rateCardModal').classList.add('hidden');
+        }, 300);
+        document.body.style.overflow = '';
+    }
+
+    function shareRateCard() {
+        if (navigator.share) {
+            navigator.share({
+                title: 'AC Repair Services - Transparent Pricing',
+                text: 'Check out our transparent pricing for AC repair services',
+                url: window.location.href
+            });
+        } else {
+            navigator.clipboard.writeText(window.location.href);
+            showToast('Rate card link copied to clipboard!', 'success');
+        }
+    }
+
+    function bookService() {
+        if (!currentUser) {
+            showToast('Please login to book service', 'error');
+            openOTPModal();
+            return;
+        }
+        
+        closeServiceDetailsModal();
+        closeRateCardModal();
+        
+        setTimeout(() => {
+            document.getElementById('bookingConfirmationModal').classList.remove('hidden');
+            document.getElementById('bookingConfirmationModal').classList.add('active');
+        }, 300);
+        
+        showToast('Service booked successfully!', 'success');
+    }
+
+    function downloadInvoice() {
+        showToast('Invoice downloaded successfully!', 'success');
+        setTimeout(closeBookingConfirmation, 1000);
+    }
+
+    function closeBookingConfirmation() {
+        document.getElementById('bookingConfirmationModal').classList.remove('active');
+        setTimeout(() => {
+            document.getElementById('bookingConfirmationModal').classList.add('hidden');
+        }, 300);
+        document.body.style.overflow = '';
+    }
+
+    // Bottom Sheet Functions
+    function openDepartmentBottomSheet() {
+        document.getElementById('departmentBottomSheet').classList.add('active');
+        document.getElementById('departmentBackdrop').classList.add('active');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeDepartmentBottomSheet() {
+        document.getElementById('departmentBottomSheet').classList.remove('active');
+        document.getElementById('departmentBackdrop').classList.remove('active');
+        document.body.style.overflow = '';
+    }
+
+    function openDepartmentBottomSheetWithData(departmentName) {
+        const deptTitles = {
+            'Home Appliances': { title: 'Home Appliances', icon: 'kitchen' },
+            'Computer': { title: 'Computer Services', icon: 'computer' },
+            'Mobile': { title: 'Mobile Services', icon: 'smartphone' },
+            'All Services': { title: 'All Services', icon: 'apps' }
+        };
+        
+        const deptInfo = deptTitles[departmentName] || { title: departmentName, icon: 'build' };
+        
+        document.getElementById('departmentTitle').textContent = deptInfo.title;
+        document.getElementById('departmentIcon').textContent = deptInfo.icon;
+        
+        loadServicesForDepartment(departmentName);
+        openDepartmentBottomSheet();
+    }
+
+    function loadServicesForDepartment(departmentName) {
+        const devicesGrid = document.getElementById('devicesGrid');
+        
+        // Show shimmer effect
+        devicesGrid.innerHTML = `
+            ${Array(6).fill().map(() => `
+                <div class="skeleton h-24 rounded-xl"></div>
+            `).join('')}
+        `;
+        
+        setTimeout(() => {
+            const services = getDemoServices(departmentName);
+            renderServices(services);
+            document.getElementById('serviceCount').textContent = `${services.length} services`;
+        }, 600);
+    }
+
+    function getDemoServices(departmentName) {
+        const allServices = [
+            { name: 'AC Repair', icon: 'ac_unit', color: 'from-primary/20 to-primary/10', rating: 4.8 },
+            { name: 'Refrigerator', icon: 'kitchen', color: 'from-red-500/20 to-red-500/10', rating: 5.0 },
+            { name: 'Washing Machine', icon: 'local_laundry_service', color: 'from-blue-500/20 to-blue-500/10', rating: 4.7 },
+            { name: 'Microwave', icon: 'microwave', color: 'from-orange-500/20 to-orange-500/10', rating: 4.5 },
+            { name: 'TV Repair', icon: 'tv', color: 'from-purple-500/20 to-purple-500/10', rating: 4.9 },
+            { name: 'Water Purifier', icon: 'water_drop', color: 'from-cyan-500/20 to-cyan-500/10', rating: 4.6 },
+            { name: 'Laptop Repair', icon: 'laptop', color: 'from-gray-500/20 to-gray-500/10', rating: 4.8 },
+            { name: 'Printer Service', icon: 'print', color: 'from-pink-500/20 to-pink-500/10', rating: 4.4 },
+            { name: 'Mobile Repair', icon: 'smartphone', color: 'from-green-500/20 to-green-500/10', rating: 4.9 },
+            { name: 'Camera Service', icon: 'camera_alt', color: 'from-yellow-500/20 to-yellow-500/10', rating: 4.7 }
+        ];
+        
+        return departmentName === 'All Services' 
+            ? allServices 
+            : allServices.slice(0, 6);
+    }
+
+    function renderServices(services) {
+        const devicesGrid = document.getElementById('devicesGrid');
+        devicesGrid.innerHTML = '';
+        
+        services.forEach(service => {
+            const serviceDiv = document.createElement('div');
+            serviceDiv.className = 'flex flex-col items-center p-4 bg-white rounded-xl border border-gray-200 hover:border-primary transition-all cursor-pointer group hover:shadow-md';
+            serviceDiv.onclick = () => openServiceDetailsModal();
+            
+            serviceDiv.innerHTML = `
+                <div class="w-14 h-14 rounded-xl bg-gradient-to-br ${service.color} flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
+                    <span class="material-icons-round text-xl text-gray-700">${service.icon}</span>
+                </div>
+                <h4 class="text-sm font-semibold text-gray-900 text-center mb-1 group-hover:text-primary transition-colors">
+                    ${service.name}
+                </h4>
+                <div class="flex items-center gap-1">
+                    <span class="material-icons-round text-xs text-primary">star</span>
+                    <span class="text-xs text-gray-600">${service.rating}</span>
+                </div>
+            `;
+            
+            devicesGrid.appendChild(serviceDiv);
+        });
+    }
+
+    function searchServices(query) {
+        const services = getDemoServices('All Services');
+        const filtered = services.filter(service => 
+            service.name.toLowerCase().includes(query.toLowerCase())
+        );
+        renderServices(filtered);
+        document.getElementById('serviceCount').textContent = `${filtered.length} services`;
+    }
+
+    // OTP Functions
+    function openOTPModal() {
+        document.getElementById('otpLoginModal').classList.remove('hidden');
+        document.getElementById('otpLoginModal').classList.add('active');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeOTPModal() {
+        document.getElementById('otpLoginModal').classList.remove('active');
+        setTimeout(() => {
+            document.getElementById('otpLoginModal').classList.add('hidden');
+        }, 300);
+        document.body.style.overflow = '';
+        if (otpTimer) clearInterval(otpTimer);
+    }
+
+    function sendOTP() {
+        const mobileNumber = document.getElementById('mobileNumber').value;
+        
+        if (!mobileNumber || mobileNumber.length !== 10 || !/^\d+$/.test(mobileNumber)) {
+            showToast('Please enter a valid 10-digit mobile number', 'error');
+            return;
+        }
+        
+        userMobileNumber = mobileNumber;
+        
+        document.getElementById('mobileNumberField').classList.add('hidden');
+        document.getElementById('otpField').classList.remove('hidden');
+        document.getElementById('otpMobileNumber').textContent = `+91 ${mobileNumber.substring(0,5)} ${mobileNumber.substring(5)}`;
+        
+        // Auto-fill demo OTP for testing
+        const demoOTP = '123456';
+        for (let i = 0; i < 6; i++) {
+            document.getElementById(`otp${i+1}`).value = demoOTP[i];
+        }
+        
+        startOTPTimer();
+        showToast(`OTP sent to +91 ${mobileNumber.substring(0,5)} ${mobileNumber.substring(5)}`, 'success');
+        
+        // Auto verify after 2 seconds
+        setTimeout(() => verifyOTP(), 2000);
+    }
+
+    function startOTPTimer() {
+        if (otpTimer) clearInterval(otpTimer);
+        
+        otpCountdown = 60;
+        document.getElementById('timerCount').textContent = otpCountdown;
+        document.getElementById('resendOTPBtn').disabled = true;
+        
+        otpTimer = setInterval(() => {
+            otpCountdown--;
+            document.getElementById('timerCount').textContent = otpCountdown;
+            
+            if (otpCountdown <= 0) {
+                clearInterval(otpTimer);
+                document.getElementById('resendOTPBtn').disabled = false;
+                document.getElementById('otpTimer').style.display = 'none';
+            }
+        }, 1000);
+    }
+
+    function resendOTP() {
+        showToast('New OTP sent successfully!', 'success');
+        startOTPTimer();
+        document.getElementById('otpTimer').style.display = 'block';
+    }
+
+    function verifyOTP() {
+        let enteredOTP = '';
+        for (let i = 1; i <= 6; i++) {
+            enteredOTP += document.getElementById(`otp${i}`).value;
+        }
+        
+        if (enteredOTP.length !== 6) {
+            showToast('Please enter complete OTP', 'error');
+            return;
+        }
+        
+        currentUser = {
+            name: 'John Doe',
+            mobile: userMobileNumber,
+            email: `${userMobileNumber}@user.com`,
+            profilePic: '',
+            dob: '',
+            gender: ''
+        };
+        
+        localStorage.setItem('userMobile', userMobileNumber);
+        closeOTPModal();
+        
+        updateUserProfile();
+        showToast('Login successful! Welcome back!', 'success');
+        
+        // Show recent bookings section
+        document.getElementById('recentBookings').classList.remove('hidden');
+    }
+
+    function updateUserProfile() {
+        if (currentUser) {
+            document.getElementById('userGreeting').textContent = `Welcome, ${currentUser.name.split(' ')[0]}`;
+            
+            const profileImg = document.getElementById('userProfileImage');
+            if (currentUser.profilePic) {
+                profileImg.src = currentUser.profilePic;
+            }
+        }
+    }
+
+    // Enhanced UI Functions
+    function scrollToTop() {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        showToast('Scrolled to top', 'info');
+    }
+
+    function focusSearch() {
+        document.getElementById('mainSearchInput').focus();
+        showToast('Start typing to search services', 'info');
+    }
+
+    function startVoiceSearch() {
+        if ('webkitSpeechRecognition' in window) {
+            const recognition = new webkitSpeechRecognition();
+            recognition.lang = 'en-IN';
+            recognition.continuous = false;
+            recognition.interimResults = false;
+            
+            recognition.onstart = () => {
+                showToast('Listening... Speak now', 'info');
+            };
+            
+            recognition.onresult = (event) => {
+                const transcript = event.results[0][0].transcript;
+                document.getElementById('mainSearchInput').value = transcript;
+                showToast(`Searching for: "${transcript}"`, 'success');
+            };
+            
+            recognition.onerror = () => {
+                showToast('Voice search failed. Please try again.', 'error');
+            };
+            
+            recognition.start();
+        } else {
+            showToast('Voice search not supported in this browser', 'error');
+        }
+    }
+
+    function showNotifications() {
+        const randomNotification = notifications[Math.floor(Math.random() * notifications.length)];
+        showToast(randomNotification, 'info');
+    }
+
+    function showCart() {
+        if (!currentUser) {
+            showToast('Please login to view cart', 'error');
+            openOTPModal();
+            return;
+        }
+        showToast('Cart feature coming soon!', 'info');
+    }
+
+    function shareOffer() {
+        if (navigator.share) {
+            navigator.share({
+                title: 'Get 20% Off on AC Services',
+                text: 'Book AC repair services at 20% discount! Limited time offer.',
+                url: window.location.href
+            });
+        } else {
+            navigator.clipboard.writeText(window.location.href);
+            showToast('Link copied to clipboard!', 'success');
+        }
+    }
+
+    function openAllDepartments() {
+        openDepartmentBottomSheetWithData('All Services');
+    }
+
+    function showAllServices() {
+        openDepartmentBottomSheetWithData('All Services');
+    }
+
+    // OTP Input Navigation
+    function moveToNext(current, nextId) {
+        if (current.value.length === 1) {
+            document.getElementById(nextId)?.focus();
+        }
+        
+        const otp1 = document.getElementById('otp1').value;
+        const otp2 = document.getElementById('otp2').value;
+        const otp3 = document.getElementById('otp3').value;
+        const otp4 = document.getElementById('otp4').value;
+        const otp5 = document.getElementById('otp5').value;
+        const otp6 = document.getElementById('otp6').value;
+        
+        if (otp1 && otp2 && otp3 && otp4 && otp5 && otp6) {
+            setTimeout(verifyOTP, 300);
+        }
+    }
+
+    // Initialize App
+    document.addEventListener('DOMContentLoaded', function() {
+        // Load user data
+        const savedMobile = localStorage.getItem('userMobile');
+        if (savedMobile) {
+            userMobileNumber = savedMobile;
+            const savedUser = localStorage.getItem(`userData_${savedMobile}`);
+            if (savedUser) {
+                currentUser = JSON.parse(savedUser);
+                updateUserProfile();
+                document.getElementById('recentBookings').classList.remove('hidden');
+            }
+        }
+        
+        // Load location
+        const savedLocation = localStorage.getItem('userLocation');
+        if (savedLocation) {
+            currentLocation = savedLocation;
+            document.getElementById('currentLocation').textContent = savedLocation;
+        } else {
+            // Set default location
+            currentLocation = 'Mumbai, Maharashtra';
+            document.getElementById('currentLocation').textContent = currentLocation;
+            localStorage.setItem('userLocation', currentLocation);
+        }
+        
+        // Initialize bottom sheet swipe to close
+        let startY = 0;
+        const bottomSheet = document.getElementById('departmentBottomSheet');
+        
+        bottomSheet.addEventListener('touchstart', (e) => {
+            startY = e.touches[0].clientY;
+        });
+        
+        bottomSheet.addEventListener('touchmove', (e) => {
+            const currentY = e.touches[0].clientY;
+            const diff = currentY - startY;
+            
+            if (diff > 50) {
+                closeDepartmentBottomSheet();
+            }
+        });
+        
+        // Add modal close on backdrop click
+        document.addEventListener('click', function(event) {
+            const modals = ['otpLoginModal', 'locationModal', 'serviceDetailsModal', 'rateCardModal', 'bookingConfirmationModal', 'serviceFeaturesModal'];
+            modals.forEach(modalId => {
+                const modal = document.getElementById(modalId);
+                if (modal && event.target === modal) {
+                    if (modalId === 'otpLoginModal') closeOTPModal();
+                    if (modalId === 'locationModal') closeLocationModal();
+                    if (modalId === 'serviceDetailsModal') closeServiceDetailsModal();
+                    if (modalId === 'rateCardModal') closeRateCardModal();
+                    if (modalId === 'bookingConfirmationModal') closeBookingConfirmation();
+                    if (modalId === 'serviceFeaturesModal') closeServiceFeaturesModal();
+                }
+            });
+        });
+        
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            if (e.key === '/' && !e.target.matches('input, textarea')) {
+                e.preventDefault();
+                focusSearch();
+            }
+            if (e.key === 'Escape') {
+                closeDepartmentBottomSheet();
+                closeOTPModal();
+                closeLocationModal();
+                closeServiceDetailsModal();
+                closeRateCardModal();
+                closeBookingConfirmation();
+                closeServiceFeaturesModal();
+            }
+        });
+        
+        // Show welcome message
+        setTimeout(() => {
+            if (!currentUser) {
+                showToast('Welcome to Home Service App! 👋 Book services with ease.', 'info', 4000);
+            }
+        }, 2000);
+        
+        // Initialize location click
+        document.getElementById('currentLocation').addEventListener('click', function(e) {
+            e.stopPropagation();
+            openLocationModal();
+        });
+        
+        // Initialize manual location input
+        document.getElementById('manualLocation').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                selectManualLocation();
+            }
+        });
+    });
+    </script>
+</body>
+</html>
